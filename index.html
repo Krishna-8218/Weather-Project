@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weather App</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f3;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .card {
+            background: white;
+            padding: 25px;
+            width: 320px;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+        h2 {
+            margin-bottom: 20px;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1976D2;
+        }
+
+        #loading {
+            margin-top: 10px;
+            color: gray;
+            display: none;
+        }
+
+        #result {
+            margin-top: 15px;
+            white-space: pre-line;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+        <h2>🌤️ Weather App</h2>
+
+        <input type="text" id="city" placeholder="Enter city name">
+        <select id="unit">
+            <option value="metric">°C</option>
+            <option value="imperial">°F</option>
+        </select>
+
+        <button onclick="getWeather()">Get Weather</button>
+
+        <p id="loading">Loading...</p>
+        <p id="result"></p>
+    </div>
+
+    <script>
+        function getWeather() {
+            const city = document.getElementById("city").value;
+            const unit = document.getElementById("unit").value;
+            const result = document.getElementById("result");
+            const loading = document.getElementById("loading");
+
+            if (!city) {
+                result.innerText = "Please enter a city name";
+                return;
+            }
+
+            result.innerText = "";
+            loading.style.display = "block";
+
+            fetch(`http://127.0.0.1:5000/weather?city=${city}&unit=${unit}`)
+                .then(res => res.json())
+                .then(data => {
+                    loading.style.display = "none";
+
+                    if (data.error) {
+                        result.innerText = data.error;
+                    } else {
+                        const iconUrl = `https://openweathermap.org/img/wn/${data.icon}@2x.png`;
+
+                        result.innerHTML =
+                            `<img src="${iconUrl}" alt="icon"><br>
+                            City: ${data.city}<br>
+                            Temperature: ${data.temperature}${data.unit}<br>
+                            Weather: ${data.description}<br>
+                            Humidity: ${data.humidity}%`;
+                    }
+                })
+                .catch(() => {
+                    loading.style.display = "none";
+                    result.innerText = "Error fetching data";
+                });
+        }
+
+    </script>
+
+</body>
+</html>
